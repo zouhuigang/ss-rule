@@ -2,7 +2,7 @@
 
 个人分流规则仓库，同时支持 **Shadowrocket（小火箭）** 和 **Quantumult X**。
 
-核心思路：对 IP 质量要求高的服务（Claude、ChatGPT 等）走**住宅/静态 IP**，且**按服务独立分组**。住宅分组只允许选择住宅节点；住宅节点不可用时停止使用，不切换到普通代理。
+核心思路：Claude、ChatGPT、Google 等服务走**住宅 IP**，并指定住宅分组。住宅分组只允许手动选择住宅节点，住宅节点不可用时停止使用。
 
 住宅策略的长期维护约束见 [住宅节点策略约定](docs/residential-policy.md)。
 
@@ -20,7 +20,8 @@ quantumultx.conf            Quantumult X 完整配置（不含订阅，需自行
 rules/
 ├── family/                 按服务拆分的住宅IP规则（Shadowrocket/Surge 格式）
 │   ├── Claude.list
-│   └── ChatGPT.list
+│   ├── ChatGPT.list
+│   └── Google.list         搜索、账号、翻译和 Google 共用服务域名
 ├── family_ip.list          其余需要住宅IP的杂项（ping0、fast.com 等）
 ├── proxy/                  需要走代理的服务（AI.list、YouTube.list）
 ├── direct/direct_ip.list   直连（lilybearing、aliyun、Tailscale）
@@ -45,7 +46,7 @@ optimize/                   VPS TCP 调优
 - 方法一：用 Safari 或 Shadowrocket 扫描上方二维码；
 - 方法二：Shadowrocket → 配置 → 右上角 ➕ → 粘贴配置地址 → 下载。
 
-导入后在 `ⓘ → 代理分组` 中把 Claude / ChatGPT / 住宅IP 分组指到你的住宅节点。最好断开重连一次让规则生效。
+导入后在 `ⓘ → 代理分组` 中为 Claude、ChatGPT、Google 和住宅IP 手动选择指定住宅节点。最好断开重连一次让规则生效。
 
 **分流方式说明**：
 
@@ -73,7 +74,7 @@ RULE-SET,https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/ru
 设置 → 配置文件 → 下载/替换。已内置策略组、DNS（DoH3 防污染）、分流引用，**不含节点订阅**，导入后需要：
 
 1. 添加自己的节点订阅（节点 → 节点资源 → 引用，或编辑 `[server_remote]`）；
-2. 指定住宅节点的名称需包含 `静态住宅节点`、`静态住宅Ip` 或 `真实公寓家庭宽带`，「住宅节点」分组保持手动选择；
+2. 指定住宅节点的名称需包含 `静态住宅节点`、`静态住宅Ip` 或 `真实公寓家庭宽带`，「住宅节点」和「Google」保持手动选择；
 3. 首页勾选一个主力节点（内置 `proxy` 策略与 `final` 兜底跟随该选择）。
 
 ### 方式二：只订阅分流规则（保留自己现有配置）
@@ -84,24 +85,21 @@ RULE-SET,https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/ru
 https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/rules/quantumultx/ss-rule.list
 ```
 
-需要配置文件 `[policy]` 中存在这些策略组（名称一致）：`Claude`、`ChatGPT`、`住宅IP`、`代理IP`、`Max`（`direct`/`proxy`/`reject` 为内置）。参考写法：
+融合版引用「住宅节点」「Google」和「代理节点」三个策略组。请在配置文件的 `[policy]` 中使用以下策略名称。`direct`、`proxy` 和 `reject` 为内置策略。
 
 ```ini
 [policy]
 static = 住宅节点, server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽带
-static = 代理IP, proxy
-static = Claude, 住宅节点
-static = ChatGPT, 住宅节点
-static = 住宅IP, 住宅节点
-static = Max, proxy
+static = Google, server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽带
+static = 代理节点, proxy
 ```
 
-也可以按服务单独订阅 `rules/quantumultx/` 下的拆分版（Claude.list、ChatGPT.list、AI.list、YouTube.list、direct_ip.list、family_ip.list）。
+也可以按服务单独订阅 `rules/quantumultx/` 下的拆分版（Claude.list、ChatGPT.list、Google.list、AI.list、YouTube.list、direct_ip.list、family_ip.list）。单独订阅时，如需沿用 Gemini、YouTube 的专用分流，把 AI.list 和 YouTube.list 排在 Google.list 前面。
 
 ### ⚠️ 注意事项
 
 - QX 中 `filter_remote` **先于** `filter_local` 匹配，且引用列表**自上而下**依次匹配；
-- 若同时订阅了其他规则集（如 blackmatrix7 的 Global.list —— 它同样含 anthropic/claude/openai 域名），**本仓库的规则必须排在它们上面**，否则 Claude/ChatGPT 会被抢先匹配走普通代理而不是住宅 IP；
+- 若同时订阅了其他通用规则集（如 blackmatrix7 的 Global.list），**本仓库的规则排在通用规则集上面**，让住宅域名优先命中指定住宅分组。
 - QX 的策略组无法在图形界面创建，只能写在配置文件 `[policy]` 段中。
 
 ---

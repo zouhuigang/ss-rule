@@ -25,11 +25,12 @@ https://platform.claude.com/docs/en/api/ip-addresses
 ### 分流
 
 1、对访问IP质量要求比较高的，走住宅IP（按服务独立分组）：
-   - Claude、ChatGPT 的域名按服务拆分在 family/ 目录下，各自对应配置里独立的 select 分组（Claude、ChatGPT），
+   - Claude、ChatGPT、Google 的域名按服务拆分在 family/ 目录下，各自对应 Shadowrocket 配置里的独立 select 分组，
      通过正则筛选名称包含「静态住宅节点」「静态住宅Ip」或「真实公寓家庭宽带」的现有节点，不限制前后缀或线路编号，
      默认选择首个匹配住宅节点，不添加阻断占位；可在各分组中手动选择住宅节点，
      住宅节点不可用时停止使用，不切换到普通代理（select 纯手动，不会自动切换）
    - IP125 主站及其探测接口在 Claude.list，Shadowrocket 优先走「Claude」分组；family_ip.list 中保留的 ip125.com 条目优先级较低
+   - Google.list 维护 Google 搜索、账号、翻译及共用域名。Quantumult X 拆分版和融合版均使用独立「Google」分组。完整配置中 AI.list 和 YouTube.list 优先匹配。
    - 其余杂项（ping0.cc、fast.com 等）在 family_ip.list，走「住宅IP」分组
 
 2、对单纯需要梯子的，用proxy_ip.list，走代理

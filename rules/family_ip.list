@@ -1,7 +1,7 @@
 ######################
 ## 需要走住宅IP的服务 ##
 #####################
-# Claude、ChatGPT 已拆分到 rules/family/ 下按服务独立分组，便于单独切换
+# Claude、ChatGPT、Google 由 rules/family/ 下的独立清单维护
 
 # ip125
 DOMAIN-SUFFIX,ip125.com

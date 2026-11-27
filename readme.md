@@ -2,7 +2,7 @@
 
 个人分流规则仓库，同时支持 **Shadowrocket（小火箭）** 和 **Quantumult X**。
 
-核心思路：Claude、ChatGPT、Google 等服务走**住宅 IP**，并指定住宅分组。住宅分组只允许手动选择住宅节点，住宅节点不可用时停止使用。
+核心思路：Claude、ChatGPT 和少数 Google 域名走**住宅 IP**。Google 目前仅对 Chrome 内置网页翻译启用住宅分流，其余 Google 服务走普通代理。住宅分组只允许手动选择住宅节点，住宅节点不可用时停止使用。
 
 住宅策略的长期维护约束见 [住宅节点策略约定](docs/residential-policy.md)。
 
@@ -21,7 +21,7 @@ rules/
 ├── family/                 按服务拆分的住宅IP规则（Shadowrocket/Surge 格式）
 │   ├── Claude.list
 │   ├── ChatGPT.list
-│   └── Google.list         搜索、账号、翻译和 Google 共用服务域名
+│   └── Google.list         需要家宽的 Google 主机，目前为 Chrome 内置翻译
 ├── family_ip.list          其余需要住宅IP的杂项（ping0、fast.com 等）
 ├── proxy/                  需要走代理的服务（AI.list、YouTube.list）
 ├── direct/direct_ip.list   直连（lilybearing、aliyun、Tailscale）
@@ -94,7 +94,7 @@ static = Google, server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽�
 static = 代理节点, proxy
 ```
 
-也可以按服务单独订阅 `rules/quantumultx/` 下的拆分版（Claude.list、ChatGPT.list、Google.list、AI.list、YouTube.list、direct_ip.list、family_ip.list）。单独订阅时，如需沿用 Gemini、YouTube 的专用分流，把 AI.list 和 YouTube.list 排在 Google.list 前面。
+也可以按服务单独订阅 `rules/quantumultx/` 下的拆分版（Claude.list、ChatGPT.list、Google.list、AI.list、YouTube.list、direct_ip.list、family_ip.list）。Google.list 只含住宅例外，使用自己通用代理规则时把住宅例外放在前面。
 
 ### ⚠️ 注意事项
 

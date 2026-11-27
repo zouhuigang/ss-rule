@@ -121,11 +121,11 @@ HOST-SUFFIX,ping0.cc,住宅节点
 
 2026-10-22 添加 `ping0.cc` 时已检查三份规则文件的内容一致性和差异格式；尚未对 `ping0.cc` 完成客户端规则测试或实际出口验证。其他域名上的第三方请求不因本条后缀规则自动归入住宅分组。
 
-## Google 住宅分流
+## Google 住宅例外
 
-Google 搜索、账号、Gmail、Drive、翻译和共用 API、静态资源域名由独立的「Google」住宅分组处理。Shadowrocket 维护 [Google.list](../rules/family/Google.list)，Quantumult X 同步维护 [拆分版](../rules/quantumultx/Google.list) 和 [融合版](../rules/quantumultx/ss-rule.list)。新增域名时同步三处。搜索地区域名来自 Google，Chrome 从 `translate.googleapis.com` 下载的翻译脚本由 `googleapis.com` 后缀覆盖。[Google 搜索地区域名](https://www.google.com/supported_domains) · [Chrome 企业版主机清单](https://support.google.com/chrome/a/answer/6334001) · [Chromium 翻译脚本源码](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/translate/core/browser/translate_script.cc)
+「Google」住宅分组目前只接收 Chrome 内置网页翻译的 `translate.googleapis.com`。日后确认其他 Google 主机需要家宽，可添加精确匹配，并同步 Shadowrocket 的 [Google.list](../rules/family/Google.list) 和 Quantumult X 的 [拆分版](../rules/quantumultx/Google.list)、[融合版](../rules/quantumultx/ss-rule.list)。[Chromium 翻译脚本源码](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/translate/core/browser/translate_script.cc)
 
-完整配置中，Gemini 等 AI 服务和 YouTube 的现有专用规则优先匹配，包含这些规则已覆盖的共享主机。Shadowrocket 原有「谷歌服务」继续处理 Google 住宅清单未覆盖且命中第三方 Google 清单的流量。
+Google 搜索、账号、Gmail、Drive、翻译网页版以及其余 Google API 保持普通代理。Shadowrocket 通过通用「谷歌服务」规则处理，Quantumult X 融合版将普通代理规则放在住宅例外之后。Gemini 和 YouTube 继续命中各自的专用代理规则。
 
 更新完整客户端配置以载入「Google」分组及规则。Shadowrocket 全局路由使用「配置」，首页选择普通节点，在「Google」手动选择指定住宅节点。Quantumult X 只订阅分流规则的用户先在 `[policy]` 添加「Google」分组，再刷新规则。重新打开英文页面，右键翻译并在连接日志里确认 `translate.googleapis.com` 命中「Google」和选定的节点。手动翻译成功后，可在 `chrome://settings/languages` 将英文加入自动翻译列表。[Chrome 翻译设置](https://support.google.com/chrome/answer/173424?hl=zh-Hans)
 

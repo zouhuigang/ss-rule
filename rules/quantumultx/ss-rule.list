@@ -6,7 +6,7 @@
 ##  ⚠️ 不要设置「策略偏好」！本文件每行自带策略，策略偏好会把它们全部覆盖掉
 ##
 ##  需要你的 QX [policy] 里存在以下策略组（名称须一致，或自行批量改名）：
-##    住宅节点 / Google / 代理节点
+##    住宅节点 / 代理节点
 ##  direct、proxy、reject 为内置策略，无需创建
 ##
 ##  资源排序建议：本文件放在所有分流引用的【最上面】
@@ -314,19 +314,13 @@ HOST,openaiapi-site.azureedge.net,住宅节点
 HOST-KEYWORD,openaiapi,住宅节点
 HOST-KEYWORD,openaicom,住宅节点
 
-# Google 住宅例外清单
-# 每条规则精确匹配一个需要家宽的主机。其余 Google 服务走普通代理。
-
-# Chrome 内置网页翻译
-HOST,translate.googleapis.com,Google
-
 # ================================================================
 # 5. 其余需要住宅IP的杂项（ip125、fast.com 等）
 # ================================================================
 ######################
 ## 需要走住宅IP的服务 ##
 #####################
-# Claude、ChatGPT、Google 由 rules/family/ 下的独立清单维护
+# Claude、ChatGPT 由 rules/family/ 下的独立清单维护
 
 # ip125
 HOST-SUFFIX,ip125.com,住宅节点

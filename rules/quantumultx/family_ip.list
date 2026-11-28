@@ -4,7 +4,7 @@
 ######################
 ## 需要走住宅IP的服务 ##
 #####################
-# Claude、ChatGPT、Google 各有独立清单
+# Claude、ChatGPT 各有独立清单
 
 # ip125
 HOST-SUFFIX,ip125.com,住宅节点

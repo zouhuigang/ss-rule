@@ -1,5 +1,5 @@
-# Google 住宅例外清单
-# 每条规则精确匹配一个需要家宽的主机。其余 Google 服务走普通代理。
+# Google 翻译下载与验证普通代理规则
+# 保留供旧版拆分规则订阅使用。融合版的 Google 普通代理规则已覆盖这两个主机。
 
-# Chrome 内置网页翻译
-HOST,translate.googleapis.com,Google
+HOST,translate.googleapis.com,代理节点
+HOST,www.google.com,代理节点

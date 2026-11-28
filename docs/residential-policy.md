@@ -6,7 +6,7 @@
 
 > 宁可用户无法使用，也不要使用普通代理或低质量节点。
 
-`住宅IP`、`ChatGPT`、`Claude`、`Google` 属于住宅策略，只允许手动选择指定住宅节点。不得为提高可用性添加 `代理IP`、`PROXY`、`DIRECT`、普通机场节点或其他普通代理分组作为候选或兜底，也不得通过嵌套分组间接引入这些出口。
+`住宅IP`、`ChatGPT`、`Claude` 属于住宅策略，只允许手动选择指定住宅节点。不得为提高可用性添加 `代理IP`、`PROXY`、`DIRECT`、普通机场节点或其他普通代理分组作为候选或兜底，也不得通过嵌套分组间接引入这些出口。
 
 所有住宅节点不可用时，应排查或恢复住宅线路，不能改走普通代理。此约束适用于配置文件、示例、生成模板及使用说明；后续维护必须保留。
 
@@ -34,7 +34,7 @@
 住宅IP = select,select=0,policy-regex-filter=静态住宅(节点|Ip)|真实公寓家庭宽带
 ```
 
-`ChatGPT`、`Claude`、`Google` 分组采用同样写法。
+`ChatGPT`、`Claude` 分组采用同样写法。
 
 - 不静态列出候选名称，也不用 `policy-select-name` 固定旧名称，避免引用不存在的节点。
 - 正则匹配包含完整关键词的节点名称。「住宅」「静态」「家宽」「CN2」和「ISP」单独出现时均不会加入候选。
@@ -60,7 +60,7 @@
 
 ## Quantumult X 与普通代理策略
 
-Quantumult X 的住宅策略同样只允许指定住宅节点。`quantumultx.conf` 的「住宅节点」和「Google」使用 `server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽带`，与 Shadowrocket 使用相同的名称筛选范围，保持手动选择。需核对筛选出的节点及实际出口。
+Quantumult X 的住宅策略同样只允许指定住宅节点。`quantumultx.conf` 的「住宅节点」使用 `server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽带`，与 Shadowrocket 使用相同的名称筛选范围，保持手动选择。需核对筛选出的节点及实际出口。
 
 普通代理和住宅代理按域名规则分流，候选分开管理：
 
@@ -70,7 +70,7 @@ Quantumult X 的住宅策略同样只允许指定住宅节点。`quantumultx.con
 
 普通代理分组不混入住宅节点。`PROXY` 跟随小火箭首页选中的节点，首页应选择普通专线（如极速专线），全局路由使用「配置」。如果首页改选住宅节点，普通代理规则也会跟随住宅出口，因此这条简化配置依赖正确的首页选择。
 
-- 住宅域名规则 → `住宅IP` / `ChatGPT` / `Claude` / `Google` → 指定住宅节点。
+- 住宅域名规则 → `住宅IP` / `ChatGPT` / `Claude` → 指定住宅节点。
 - 普通代理域名规则 → `代理IP` 或 `PROXY` → 首页选择的普通节点。
 - 直连域名规则 → `DIRECT`。
 
@@ -121,13 +121,11 @@ HOST-SUFFIX,ping0.cc,住宅节点
 
 2026-10-22 添加 `ping0.cc` 时已检查三份规则文件的内容一致性和差异格式；尚未对 `ping0.cc` 完成客户端规则测试或实际出口验证。其他域名上的第三方请求不因本条后缀规则自动归入住宅分组。
 
-## Google 住宅例外
+## Google 普通代理
 
-「Google」住宅分组目前只接收 Chrome 内置网页翻译的 `translate.googleapis.com`。日后确认其他 Google 主机需要家宽，可添加精确匹配，并同步 Shadowrocket 的 [Google.list](../rules/family/Google.list) 和 Quantumult X 的 [拆分版](../rules/quantumultx/Google.list)、[融合版](../rules/quantumultx/ss-rule.list)。[Chromium 翻译脚本源码](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/translate/core/browser/translate_script.cc)
+Chrome 翻译脚本主机 `translate.googleapis.com` 和 Google 验证主机 `www.google.com` 使用同一普通代理策略。两者在 Shadowrocket 命中「谷歌服务」，在 Quantumult X 命中「代理节点」。Shadowrocket 的「谷歌服务」默认跟随首页选中的普通代理节点。
 
-Google 搜索、账号、Gmail、Drive、翻译网页版以及其余 Google API 保持普通代理。Shadowrocket 通过通用「谷歌服务」规则处理，Quantumult X 融合版将普通代理规则放在住宅例外之后。Gemini 和 YouTube 继续命中各自的专用代理规则。
-
-更新完整客户端配置以载入「Google」分组及规则。Shadowrocket 全局路由使用「配置」，首页选择普通节点，在「Google」手动选择指定住宅节点。Quantumult X 只订阅分流规则的用户先在 `[policy]` 添加「Google」分组，再刷新规则。重新打开英文页面，右键翻译并在连接日志里确认 `translate.googleapis.com` 命中「Google」和选定的节点。手动翻译成功后，可在 `chrome://settings/languages` 将英文加入自动翻译列表。[Chrome 翻译设置](https://support.google.com/chrome/answer/173424?hl=zh-Hans)
+从旧版住宅分组配置升级时，更新并启用完整配置。Quantumult X 只订阅规则的用户刷新融合版或 [Google 拆分版](../rules/quantumultx/Google.list)，并检查该引用的「策略偏好」是否沿用普通代理。生效后，在连接日志确认两者命中同一普通节点。公网出口的一致性取决于该节点的实际出站。
 
 ## 修改时检查
 

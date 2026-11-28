@@ -2,7 +2,7 @@
 
 个人分流规则仓库，同时支持 **Shadowrocket（小火箭）** 和 **Quantumult X**。
 
-核心思路：Claude、ChatGPT 和少数 Google 域名走**住宅 IP**。Google 目前仅对 Chrome 内置网页翻译启用住宅分流，其余 Google 服务走普通代理。住宅分组只允许手动选择住宅节点，住宅节点不可用时停止使用。
+核心思路：Claude、ChatGPT 等指定服务走**住宅 IP**。Google 的翻译脚本和验证主机使用同一个普通代理策略。住宅分组只允许手动选择住宅节点，住宅节点不可用时停止使用。
 
 住宅策略的长期维护约束见 [住宅节点策略约定](docs/residential-policy.md)。
 
@@ -20,8 +20,7 @@ quantumultx.conf            Quantumult X 完整配置（不含订阅，需自行
 rules/
 ├── family/                 按服务拆分的住宅IP规则（Shadowrocket/Surge 格式）
 │   ├── Claude.list
-│   ├── ChatGPT.list
-│   └── Google.list         需要家宽的 Google 主机，目前为 Chrome 内置翻译
+│   └── ChatGPT.list
 ├── family_ip.list          其余需要住宅IP的杂项（ping0、fast.com 等）
 ├── proxy/                  需要走代理的服务（AI.list、YouTube.list）
 ├── direct/direct_ip.list   直连（lilybearing、aliyun、Tailscale）
@@ -46,7 +45,7 @@ optimize/                   VPS TCP 调优
 - 方法一：用 Safari 或 Shadowrocket 扫描上方二维码；
 - 方法二：Shadowrocket → 配置 → 右上角 ➕ → 粘贴配置地址 → 下载。
 
-导入后在 `ⓘ → 代理分组` 中为 Claude、ChatGPT、Google 和住宅IP 手动选择指定住宅节点。最好断开重连一次让规则生效。
+导入后在 `ⓘ → 代理分组` 中为 Claude、ChatGPT 和住宅IP 手动选择指定住宅节点。最好断开重连一次让规则生效。
 
 **分流方式说明**：
 
@@ -61,6 +60,8 @@ RULE-SET,https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/ru
 
 普通代理分组使用 `代理IP = select,PROXY,policy-select-name=PROXY`，不混入住宅节点。`PROXY` 跟随小火箭首页选中的节点，因此首页应选择普通专线；住宅网址由住宅分组单独选择出口。全局路由使用「配置」。
 
+Chrome 内置翻译和验证主机同走「谷歌服务」，默认使用首页节点。旧版用户需要更新完整配置，以加载这次策略组变更。
+
 `select` 为纯手动切换（不会自动切走，保证 IP 纯净度可控）；`RULE-SET` 后跟规则文件地址和分组名。
 
 ---
@@ -74,8 +75,8 @@ RULE-SET,https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/ru
 设置 → 配置文件 → 下载/替换。已内置策略组、DNS（DoH3 防污染）、分流引用，**不含节点订阅**，导入后需要：
 
 1. 添加自己的节点订阅（节点 → 节点资源 → 引用，或编辑 `[server_remote]`）；
-2. 指定住宅节点的名称需包含 `静态住宅节点`、`静态住宅Ip` 或 `真实公寓家庭宽带`，「住宅节点」和「Google」保持手动选择；
-3. 首页勾选一个主力节点（内置 `proxy` 策略与 `final` 兜底跟随该选择）。
+2. 指定住宅节点的名称需包含 `静态住宅节点`、`静态住宅Ip` 或 `真实公寓家庭宽带`，「住宅节点」保持手动选择；
+3. 首页勾选一个普通代理节点（内置 `proxy` 策略与 `final` 兜底跟随该选择）。
 
 ### 方式二：只订阅分流规则（保留自己现有配置）
 
@@ -85,16 +86,15 @@ RULE-SET,https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/ru
 https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/rules/quantumultx/ss-rule.list
 ```
 
-融合版引用「住宅节点」「Google」和「代理节点」三个策略组。请在配置文件的 `[policy]` 中使用以下策略名称。`direct`、`proxy` 和 `reject` 为内置策略。
+融合版引用「住宅节点」和「代理节点」两个策略组。请在配置文件的 `[policy]` 中使用以下策略名称。`direct`、`proxy` 和 `reject` 为内置策略。
 
 ```ini
 [policy]
 static = 住宅节点, server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽带
-static = Google, server-tag-regex=静态住宅(节点|Ip)|真实公寓家庭宽带
 static = 代理节点, proxy
 ```
 
-也可以按服务单独订阅 `rules/quantumultx/` 下的拆分版（Claude.list、ChatGPT.list、Google.list、AI.list、YouTube.list、direct_ip.list、family_ip.list）。Google.list 只含住宅例外，使用自己通用代理规则时把住宅例外放在前面。
+也可以按服务单独订阅 `rules/quantumultx/` 下的拆分版（Claude.list、ChatGPT.list、Google.list、AI.list、YouTube.list、direct_ip.list、family_ip.list）。Google.list 将翻译脚本和验证主机交给「代理节点」。
 
 ### ⚠️ 注意事项
 

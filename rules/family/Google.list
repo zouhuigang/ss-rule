@@ -1,5 +1,0 @@
-# Google 住宅例外清单
-# 每条规则精确匹配一个需要家宽的主机。其余 Google 服务走普通代理。
-
-# Chrome 内置网页翻译
-DOMAIN,translate.googleapis.com

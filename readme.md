@@ -62,6 +62,8 @@ RULE-SET,https://raw.githubusercontent.com/zouhuigang/ss-rule/refs/heads/main/ru
 
 Chrome 内置翻译和验证主机同走「谷歌服务」，默认使用首页节点。旧版用户需要更新完整配置，以加载这次策略组变更。
 
+代理节点不支持 UDP 转发时，Shadowrocket 和 Quantumult X 均拒绝该 UDP 连接。该设置位于完整配置的通用设置段，需要更新并启用完整配置。只订阅分流规则的 Quantumult X 用户可在自己的 `[general]` 段设置 `fallback_udp_policy = reject`。
+
 `select` 为纯手动切换（不会自动切走，保证 IP 纯净度可控）；`RULE-SET` 后跟规则文件地址和分组名。
 
 ---
@@ -113,7 +115,7 @@ static = 代理节点, proxy
 | `[Host]` `server:system` / `always-real-ip` | `[general]` `dns_exclusion_list` |
 | `dns-server = h3://...`（DoH3） | `[dns]` `prefer-doh3` + `doh-server` |
 | `tun-excluded-routes` | `[general]` `excluded_routes` |
-| `udp-policy-not-supported-behaviour` | `[general]` `fallback_udp_policy` |
+| `udp-policy-not-supported-behaviour = REJECT` | `[general]` `fallback_udp_policy = reject` |
 | `PROCESS-NAME` 规则 | 不支持（本身在 iOS 上也无效），Tailscale 靠 CGNAT 网段 IP 规则直连 |
 
 ## 参考
